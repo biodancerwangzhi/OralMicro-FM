@@ -78,8 +78,13 @@ def model_path(name=DEFAULT, source=None, verify=False):
         return d
     if not spec["url"]:
         raise RuntimeError(f"{name} is not on Zenodo yet; pass source=<model dir> or set ORALFM_MODEL_SRC")
+    try:
+        import tqdm  # noqa: F401
+        pb = True
+    except ImportError:
+        pb = False
     files = pooch.retrieve(spec["url"], known_hash=f"md5:{spec['md5']}", path=cache_dir() / "downloads",
-                           fname=f"{name}.tar.gz", processor=pooch.Untar(), progressbar=True)
+                           fname=f"{name}.tar.gz", processor=pooch.Untar(), progressbar=pb)
     root = Path(os.path.commonpath(files))
     root = next((p for p in [root, *root.parents] if (p / spec["src"]["best.pt"]).exists()), root)
     _install(root, d, spec)
