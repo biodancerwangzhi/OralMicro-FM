@@ -3,7 +3,7 @@
 Cache: $ORALFM_CACHE, else the OS user cache (~/.cache/oralmicro-fm on Linux).
 Layout: <cache>/models/<name>/{best.pt, vocab.tsv, resolvable.tsv, MD5SUMS}
 """
-import hashlib, os, shutil
+import hashlib, os, shutil, sys
 from pathlib import Path
 
 import pooch
@@ -11,7 +11,11 @@ import pooch
 # One entry per released model. url / md5 are filled in when the Zenodo record is published.
 MODELS = {
     "oralmicro_fm-v1": {
-        "url": "https://zenodo.org/records/24944059/files/model_oralmicro_fm.tar.gz?download=1",
+        "url": "https://zenodo.org/api/records/24944059/files/model_oralmicro_fm.tar.gz/content",
+        "mirrors": [
+            "https://github.com/biodancerwangzhi/OralMicro-FM/releases/download/v0.1.0/model_oralmicro_fm.tar.gz",
+            "https://zenodo.org/records/24944059/files/model_oralmicro_fm.tar.gz?download=1",
+        ],
         "md5": "faf501de2f6b8f009c58d36397479389",
         "files": {                # md5 of the extracted files (from models/oralmicro_fm/MD5SUMS)
             "best.pt": "4af196a02451236c17ba72173ec4c11b",
@@ -76,15 +80,36 @@ def model_path(name=DEFAULT, source=None, verify=False):
     if source:
         _install(Path(source).expanduser(), d, spec)
         return d
-    if not spec["url"]:
-        raise RuntimeError(f"{name} is not on Zenodo yet; pass source=<model dir> or set ORALFM_MODEL_SRC")
+    env_url = os.environ.get("ORALFM_MODEL_URL")
+    urls = [u for u in [env_url, spec["url"], *spec.get("mirrors", [])] if u]
+    urls = list(dict.fromkeys(urls))
+    if not urls:
+        raise RuntimeError(f"{name} has no download URL; pass source=<model dir> or set ORALFM_MODEL_SRC")
     try:
         import tqdm  # noqa: F401
         pb = True
     except ImportError:
         pb = False
-    files = pooch.retrieve(spec["url"], known_hash=f"md5:{spec['md5']}", path=cache_dir() / "downloads",
-                           fname=f"{name}.tar.gz", processor=pooch.Untar(), progressbar=pb)
+    downloader = pooch.HTTPDownloader(
+        progressbar=pb,
+        headers={"User-Agent": "oralmicro-fm/0.1.1 (https://github.com/biodancerwangzhi/OralMicro-FM)"},
+    )
+    files, errors = None, []
+    for i, url in enumerate(urls):
+        try:
+            files = pooch.retrieve(url, known_hash=f"md5:{spec['md5']}", path=cache_dir() / "downloads",
+                                   fname=f"{name}.tar.gz", processor=pooch.Untar(), downloader=downloader)
+            break
+        except Exception as exc:
+            errors.append((url, exc))
+            if i + 1 < len(urls):
+                print(f"[oralmicro-fm] download failed from {url} ({exc}); trying mirror...", file=sys.stderr)
+    if files is None:
+        detail = "\n".join(f"  - {u}: {e}" for u, e in errors)
+        raise RuntimeError(
+            f"failed to download {name} from all sources:\n{detail}\n"
+            f"Tip: set ORALFM_MODEL_URL=<mirror url> or download manually and set ORALFM_MODEL_SRC=<dir>."
+        )
     root = Path(os.path.commonpath(files))
     root = next((p for p in [root, *root.parents] if (p / spec["src"]["best.pt"]).exists()), root)
     _install(root, d, spec)

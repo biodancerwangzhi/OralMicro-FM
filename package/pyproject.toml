@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oralmicro-fm"
-version = "0.1.0"
+version = "0.1.1"
 description = "OralMicro-FM: a species-resolved foundation model of the human oral microbiome"
 readme = "README.md"
 requires-python = ">=3.10"
