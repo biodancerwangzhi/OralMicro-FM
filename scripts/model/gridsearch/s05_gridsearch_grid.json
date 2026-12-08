@@ -1,0 +1,122 @@
+{
+  "table": "S5",
+  "title": "OralMicro-FM hyperparameter grid search on label-free validation metrics",
+  "locked": "2026-11-11",
+  "rules": [
+    "Selection uses only the pretraining validation runs of 16S_subj_v1 (split == val and qc == 1; 3,683 runs). No benchmark data, no phenotype label and no study-grouped split enters any selection step.",
+    "Searched factors: width, layers, heads (grid A) and learning rate, mask ratio (grid B). Everything under `fixed` was set before the search (design choices from earlier development) and is not searched.",
+    "Grid A is the full cross of its values at the default learning rate and mask ratio. Grid B is the full cross of its values on the grid-A structure with the lowest stage-1 validation loss.",
+    "Stage 1: every cell follows the full-length learning-rate schedule and stops at step 3,820 (4 epochs). Cells are ranked by the fixed-protocol validation loss.",
+    "Stage 2: the 3 cells with the lowest stage-1 loss over grids A and B together continue to step 11,110. The selected model is the one with the best mean rank over (fixed-protocol validation loss, validation R2); ties go to the lower loss.",
+    "The selected cell is the model used in the paper, whichever cell it is. Every cell is reported in the table.",
+    "One seed (0) per cell. All training and evaluation run on the LAN machine (RTX 3070, bf16).",
+    "This file is not edited once runs start."
+  ],
+  "code": {
+    "dir": "scripts",
+    "md5": {
+      "model/c02_pretrain.py": "ed32b4374a581ea3059919946a014495",
+      "model/data.py": "34a13260a31243f7d6336714986c44b3",
+      "model/model.py": "e2ab0cfbd5f78b81b6a26d0f8878cb41"
+    },
+    "metrics_md5": "2d70ecb20204e39824cc74e235855c73"
+  },
+  "out": "runs_paper/gs",
+  "fixed": {
+    "corpus": "data/corpus/16S_subj_v1",
+    "pairs": "data/corpus/16S_subj_v1/pairs_duprep.tsv",
+    "tax": "species",
+    "enc": "rank",
+    "bins": "log",
+    "n-bins": 16,
+    "max-len": 512,
+    "tech-drop": 0.1,
+    "drop": 0.1,
+    "obj": "mlm",
+    "mask-weight": "invfreq",
+    "con-w": 0.2,
+    "con-n": 64,
+    "con-tau": 0.1,
+    "con-study": 4,
+    "con-partner": 0.8,
+    "con-thin": 0.05,
+    "con-fold": 0.5,
+    "con-tech-drop": 0.8,
+    "con-bias": 1.0,
+    "alpha": 0.5,
+    "batch": 128,
+    "wd": 0.05,
+    "warmup": 0.03,
+    "epochs": 23.27,
+    "seed": 0,
+    "workers": 6,
+    "ckpt": true
+  },
+  "note": "epochs 23.27 only sets the learning-rate schedule (22,223 steps); training stops at the stage's stop step. Feed-forward size is always 4 x width. `ckpt` is gradient checkpointing (memory only).",
+  "grid_a": {
+    "d": [
+      192,
+      320,
+      512,
+      768
+    ],
+    "layers": [
+      4,
+      8,
+      12
+    ],
+    "heads": [
+      4,
+      8
+    ],
+    "lr": 0.0005,
+    "mask-p": 0.15
+  },
+  "grid_b": {
+    "lr": [
+      0.00025,
+      0.0005,
+      0.001
+    ],
+    "mask-p": [
+      0.15,
+      0.3,
+      0.45
+    ]
+  },
+  "stage1": {
+    "stop_step": 3820,
+    "rank_by": "val_loss"
+  },
+  "stage2": {
+    "stop_step": 11110,
+    "promote": 3,
+    "select_by": [
+      "val_loss",
+      "r2_species_val"
+    ],
+    "note": "A promoted cell is trained again from step 0 to step 11,110 in one uninterrupted run (same seed), exactly as the reused cells were; resuming a stage-1 checkpoint would replay the same batches."
+  },
+  "metrics": {
+    "val_loss": "masked-taxon cross-entropy on the validation runs under one protocol for all cells: 15% of taxa masked (inverse-frequency weighted, fixed mask per run), whatever mask ratio the cell trained with",
+    "val_acc": "top-1 accuracy at the same masked positions",
+    "r2_species_val": "5-fold ridge R2 of the species clr profile of the validation runs from the frozen mean-pooled embedding (species present in >= 0.1% of corpus runs; best of alpha 1/10/100/1000)",
+    "mask_p_protocol": 0.15
+  },
+  "reuse": {
+    "note": "Four grid-A cells were already trained to step 11,110 on the same machine with the same code and flags (decided 2026-11-11). Their stage-1 loss is the validation loss logged at step 3,820 (same protocol, mask ratio 0.15); their stage-2 metrics come from last.pt.",
+    "runs": {
+      "d192_l8_h8": "runs_paper/s05/d192",
+      "d320_l8_h8": "runs_paper/s05/d320",
+      "d512_l8_h8": "runs_clean_ofat/wgst_subj_d512inv_ep10_s0",
+      "d768_l8_h8": "runs_paper/s05/d768"
+    }
+  },
+  "amendments": [
+    {
+      "date": "2026-11-28",
+      "by": "project lead",
+      "change": "Keys renamed to paths relative to scripts/ only. Hashes kept as recorded when this grid ran (the code has changed since 11-20/21; these runs are finished and will not be rerun, so check_md5 is expected to fail for this grid)."
+    }
+  ]
+}

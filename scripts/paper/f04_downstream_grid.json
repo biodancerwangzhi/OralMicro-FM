@@ -1,0 +1,76 @@
+{
+ "figure": "4",
+ "title": "Downstream evaluation of frozen embeddings",
+ "locked": "draft 2026-11-18 (not locked)",
+ "rules": [
+  "The model is the cell selected by the grid search on the final input (runs_paper/gs_spf/selected.json, last.pt), mean-pooled frozen embedding. No other checkpoint of ours is evaluated.",
+  "All features go through the same linear probe (bench/scripts/probe.py, learner lr) under study-grouped 5-fold splits. Nothing is fine-tuned and nothing is retrained for this figure.",
+  "The run script only collects existing probe results; the plot script only reads the collected results. No number is typed by hand.",
+  "The nine tasks are the frozen 2026-11-17 version (bench/data/tasks); no task run was seen in pretraining."
+ ],
+ "out": "runs_paper/f04",
+ "probe": "bench/results/probe",
+ "tasks_dir": "bench/data/tasks",
+ "learner": "lr",
+ "tasks": ["perio", "caries", "oscc", "ibd", "covid", "hiv", "site", "sex", "age"],
+ "task_groups": {
+  "oral_disease": ["perio", "caries", "oscc"],
+  "systemic_disease": ["ibd", "covid", "hiv"],
+  "oral_site": ["site"],
+  "host": ["sex", "age"]
+ },
+ "metric": {"default": "auroc", "site": "bal_acc", "age": "spearman"},
+ "split": "grp",
+ "splits_c": ["grp1", "grp2", "grp3", "grp4"],
+ "splits_supp": ["rand", "loso"],
+ "ours": {"key": "oralfm", "feat": "emb-fm_spf_sel_mean", "run": "runs_paper/gs_spf/s2/d512_l12_h8"},
+ "untrained": {"key": "untrained", "feat": "emb-fm_spf_untrained_mean"},
+ "reference_lines": {
+  "clr_species": "clr-species-base",
+  "clr_genus": "clr-genus-base"
+ },
+ "reference_models": [
+  {"key": "waypoint_170m", "family": "Waypoint", "feat": "emb-wp170m_base_mean", "weights": "refs/models/Waypoint_hf/Waypoint-170m/model.safetensors"},
+  {"key": "waypoint_45m", "family": "Waypoint", "feat": "emb-wp45m_base_mean", "weights": "refs/models/Waypoint_hf/Waypoint-45m/model.safetensors"},
+  {"key": "waypoint_6m", "family": "Waypoint", "feat": "emb-wp6m_base_mean", "weights": "refs/models/Waypoint_hf/Waypoint-6m/model.safetensors"},
+  {"key": "mgm", "family": "MGM", "feat": "emb-mgm_base_mean", "weights": "refs/models/MGM/mgm/resources/general_model/pytorch_model.bin"},
+  {"key": "mgm2_xl", "family": "MGM2", "feat": "emb-mgm2_xlarge_base_mean_pool", "weights": "refs/models/MGM2_hf/models/xlarge/model.ckpt"},
+  {"key": "mgm2_large", "family": "MGM2", "feat": "emb-mgm2_large_base_mean_pool", "weights": "refs/models/MGM2_hf/models/large/model.ckpt"},
+  {"key": "mgm2_medium", "family": "MGM2", "feat": "emb-mgm2_medium_base_mean_pool", "weights": "refs/models/MGM2_hf/models/medium/model.ckpt"},
+  {"key": "mgm2_small", "family": "MGM2", "feat": "emb-mgm2_small_base_mean_pool", "weights": "refs/models/MGM2_hf/models/small/model.ckpt"},
+  {"key": "susagi_large", "family": "Susagi", "feat": "emb-susagi_large_mean", "weights": "refs/models/Susagi/data/model/checkpoint_epoch_0_final_newblack_2epoch_notextabl.pt"},
+  {"key": "susagi_small", "family": "Susagi", "feat": "emb-susagi_small_mean", "weights": "refs/models/Susagi/data/model/checkpoint_epoch_0_final_small_newblack_2epoch_notextabl.pt"}
+ ],
+ "lc": {
+  "panel": "d",
+  "tasks": ["perio", "caries", "oscc", "ibd", "covid", "hiv", "sex"],
+  "fracs": [0.01, 0.05, 0.1, 0.25, 0.5, 1.0],
+  "seeds": 3,
+  "show": ["waypoint_170m", "mgm", "mgm2_xl", "susagi_large"],
+  "what": "label-efficiency curve under the grp split: in every fold the probe is fitted on a random fraction of the training samples (at least 20) and tested on the whole held-out fold; three random draws per fraction; averaged over draws, then over the 7 AUROC tasks (6 diseases + sex; single metric). Results are the existing __grp__f<frac>s<seed> probe files. This panel was added after seeing the full-label results (post hoc)."
+ },
+ "within_study": {
+  "panel": "b",
+  "tasks": ["perio", "caries", "oscc", "ibd", "covid", "hiv"],
+  "show": ["oralfm", "clr_species", "waypoint_170m", "mgm", "mgm2_xl", "susagi_large", "untrained"],
+  "what": "within-study mean AUROC (auroc_within_study_mean) from the existing grp probe JSONs for the 6 disease tasks, split into oral diseases (perio, caries, oscc) and systemic diseases (ibd, covid, hiv). Evaluates case vs control strictly inside each held-out study to remove cross-study batch confounding."
+ },
+ "roc": {
+  "panel": "e",
+  "tasks": ["perio", "oscc"],
+  "show": ["oralfm", "clr_species", "waypoint_170m", "untrained"],
+  "what": "out-of-fold ROC curves under the grp split for two flagship oral diseases (periodontitis, 39 studies; OSCC, 16 studies), computed from existing .oof.npy files and verified against stored AUROC."
+ },
+ "params": {
+  "panel": "supplement",
+  "what": "number of floating-point weights stored in each released weight file (integer buffers such as position ids are skipped). MGM2 and Susagi take embeddings from a separate frozen sequence encoder that is not in these files and is not counted. Ours is read from the training log."
+ },
+ "age": {
+  "panel": "supplement",
+  "what": "out-of-fold predictions of the age task under the grp split (existing .oof.npy), ours beside species CLR; Spearman and MAE are read from the probe json. Moved to supplement on 2026-12-06."
+ },
+ "amendments": [
+  {"date": "2026-11-22", "by": "project lead", "change": "The paper model switched to the final input (species first, species-only masking; grid search runs_paper/gs_spf, cell d512_l12_h8). Ours = emb-fm_spf_sel_mean and the untrained control = emb-fm_spf_untrained_mean, both the last.pt embeddings written by f03_pretrain_run.py (runs_paper/f03/emb) and probed with bench/scripts/spf_f04_1122.sh under the same probe, splits, fractions and seeds. Reference models and CLR lines are not recomputed. The hybrid results of 2026-11-18 are kept in runs_paper/f04_hybrid_1118."},
+  {"date": "2026-12-06", "by": "project lead", "change": "Redesigned Figure 4 layout and panels (same underlying probe results, no retraining or re-probing): (a) grouped panorama splitting the 9 tasks into 4 categories (oral diseases: perio/caries/oscc; systemic diseases: ibd/covid/hiv; oral site; host traits: sex and age) with single-metric sub-panels so no mixed-metric average is plotted; (b) new within-study AUROC panel for the 6 disease tasks (oral vs systemic) from existing auroc_within_study_mean; (c) pretraining gain grouped in the same 4-category order; (d) label-efficiency curve changed from 9-task mixed mean to 7-task AUROC (6 diseases + sex); (e) replaced age scatter with ROC curves for two flagship oral diseases (periodontitis and OSCC) from existing .oof.npy files. Old params panel and age scatter moved to supplement (kept in results json/npz)."}
+ ]
+}

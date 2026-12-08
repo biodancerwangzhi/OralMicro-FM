@@ -1,0 +1,225 @@
+{
+ "figure": "3",
+ "title": "What pretraining taught OralMicro-FM",
+ "locked": "2026-11-11",
+ "rules": [
+  "The model is the cell selected by the grid search (runs_paper/gs_spf/selected.json), last.pt. No other checkpoint is evaluated and the old runs/ directory is never read.",
+  "The untrained control has the same architecture and encoding with randomly initialised weights (seed 0).",
+  "Panels a-c use only the pretraining corpus (validation runs: split == val and qc == 1). Panels d-e use benchmark runs with frozen embeddings; nothing is trained except the linear read-outs of panel e.",
+  "The run script computes every number; the plot script only reads the collected results. No number is typed by hand.",
+  "This file is not edited once the official run starts."
+ ],
+ "code": {
+  "dir": "scripts",
+  "md5": {
+   "model/c02_pretrain.py": "83778d5ed496a872b252add0b8f598bf",
+   "model/data.py": "39c666e8aebf9c7514f5bf95f6f5a802",
+   "model/model.py": "daa39cf82feaa226bf1bd2f2bce85a43",
+   "model/c03_embed.py": "5ff2c8d0d4532a6c84156d678261a447",
+   "paper/bench/benchlib.py": "4aaef20a4778bde303aad0a0facc8deb",
+   "paper/lib/paperlib.py": "6bd845a77d04026a2c6e14d9447d2c16"
+  }
+ },
+ "out": "runs_paper/f03",
+ "model": {
+  "source": "runs_paper/gs_spf/selected.json",
+  "ckpt": "last"
+ },
+ "untrained": {
+  "seed": 0
+ },
+ "corpus": "data/corpus/16S_subj_v1",
+ "curves": {
+  "panel": "not drawn (see amendments)",
+  "gridsearch": "scripts/model/gridsearch/s05_gridsearch_grid_spf.json",
+  "what": "validation loss logged during training (metrics.jsonl, val_tok) of every stage-2 cell of the grid search; the selected cell is highlighted"
+ },
+ "scores": {
+  "panel": "a",
+  "gridsearch": "scripts/model/gridsearch/s05_gridsearch_grid_spf.json",
+  "what": "stage-1 validation loss of every cell of the architecture grid (grid A, 24 cells; lr 5e-4 and mask 0.15 are fixed design values). Only the single lowest-loss cell is boxed; it is the paper model. The lr x mask sensitivity scan (grid B) is not drawn here and did not enter selection (see Table S5).",
+  "metric": "s1_val_loss"
+ },
+ "recover": {
+  "panel": "c (top-10 accuracy by visible share); d (by abundance third at training mask)",
+  "what": "hide a share of a run's taxa (every hidden position is [MASK], its rank position stays visible) and read the model's guess; top-1 / top-10 accuracy over hidden positions; panel c splits the training mask rate by within-run abundance tercile",
+  "runs": "all validation runs with at least 2 taxa and at least 1 species token",
+  "hidden": [
+   0.9,
+   0.8,
+   0.6,
+   0.4,
+   0.15
+  ],
+  "tercile_at_hidden": 0.15,
+  "seed": 0,
+  "prior_runs": 20000,
+  "prior_alpha": 1.0,
+  "controls": [
+   "untrained",
+   "rank_prior: P(taxon | rank position) counted on training runs",
+   "knn_pos: same position-aware k-NN as panel b (50 nearest training runs by cosine on 0/1 presence; at each hidden position the similarity-weighted share of neighbours holding each taxon at the same rank position, mixed with knn_pos_mix of the neighbours' presence share). Scored as top-10 by abundance tercile so panel c carries the same strong simple control as panel b.",
+   "random: 10 / number of species tokens"
+  ],
+  "targets": "species tokens only: the model is trained with species-only masking, so only species positions are hidden (genus-level tokens stay visible) and every guess is renormalised on species tokens; the abundance tercile of panel c is the rank among the run's species"
+ },
+ "recover_bc": {
+  "panel": "supplement (Bray-Curtis composition similarity; was panel b until 12-05)",
+  "what": "same masked views as block `recover` (same runs, hidden levels, seed). Each hidden position gives a distribution over taxon tokens (renormalised on species tokens, for the model and for every control); it is multiplied by that position's true read count and summed into a predicted composition of the hidden part, which is compared with the true hidden composition by Bray-Curtis similarity (1 = identical). One value per run; mean and IQR over runs are drawn.",
+  "level": "species tokens (hidden part); genus-level tokens are never hidden",
+  "knn": 50,
+  "knn_pos_mix": 0.1,
+  "controls": [
+   "untrained",
+   "rank_prior: P(taxon | rank position) counted on training runs (same as block `recover`)",
+   "knn_pos: the 50 training runs (block `recover` prior runs) closest to the visible taxa by cosine on 0/1 presence; at each hidden position, the similarity-weighted share of neighbours holding each taxon at the same rank position, mixed with knn_pos_mix of the neighbours' presence share"
+  ]
+ },
+ "site": {
+  "panel": "e",
+  "what": "mean-pooled embedding vs species CLR (pseudocount 0.5) on runs of the body-site task: z-score, PCA, then t-SNE for display; k-NN same-site share and K-means ARI / NMI in the PCA space",
+  "task": "site",
+  "runs": 6000,
+  "seed": 0,
+  "pca": 50,
+  "tsne_perplexity": 30,
+  "knn": 10,
+  "kmeans_n_init": 20
+ },
+ "abund": {
+  "panel": "f (left half)",
+  "what": "ridge read-out of log10(relative abundance + pseudo) of the most abundant genera from each frozen embedding; R2 per genus over study-grouped folds",
+  "tasks": [
+   "perio",
+   "caries",
+   "oscc",
+   "ibd",
+   "covid",
+   "hiv",
+   "site",
+   "sex",
+   "age"
+  ],
+  "runs": 12000,
+  "genera": 30,
+  "pseudo": 1e-05,
+  "folds": 5,
+  "seed": 0,
+  "ridge_alphas_logspace": [
+   -2,
+   4,
+   13
+  ],
+  "reference_embeddings": {
+   "mgm": "mgm_base_mean",
+   "mgm2_small": "mgm2_small_base_mean_pool",
+   "mgm2_medium": "mgm2_medium_base_mean_pool",
+   "mgm2_large": "mgm2_large_base_mean_pool",
+   "mgm2_xl": "mgm2_xlarge_base_mean_pool",
+   "waypoint_6m": "wp6m_base_mean",
+   "waypoint_45m": "wp45m_base_mean",
+   "waypoint_170m": "wp170m_base_mean",
+   "susagi_small": "susagi_small_mean",
+   "susagi_large": "susagi_large_mean"
+  }
+ },
+ "species": {
+  "panel": "f (right half; left half is block abund)",
+  "what": "same runs, folds and ridge as `abund`; targets: log10(relative abundance + pseudo) of the most abundant resolved species, and log read ratio of the two most abundant resolved species per genus (genus-level features cannot carry this ratio in principle); median R2; features = abund features with species presence instead of genus presence",
+  "species": 30,
+  "min_prevalence": 0.2,
+  "min_pair_reads": 20,
+  "pseudo_ratio": 0.5,
+  "origin": "exploratory check 1 of scripts/paper/eval_pending/x_oralcheck_run.py (runs_paper/x_oralcheck/hybrid_selected.json)"
+ },
+ "amendments": [
+  {
+   "date": "2026-11-12",
+   "by": "project lead",
+   "change": "Panel a no longer draws the stage-2 validation-loss curves: the logged loss uses each cell's own mask ratio (0.15 vs 0.30), so the curves are not comparable. Panel a now shows the stage-1 validation loss of all grid-search cells (block `scores`), which is computed under one protocol. Panels b-e and all computed numbers are unchanged; nothing was rerun."
+  },
+  {
+   "date": "2026-11-18",
+   "by": "project lead",
+   "change": "The paper model switched from species input to hybrid input (species + genus-level tokens). The model source is now the hybrid grid search (runs_paper/gs_hybrid/selected.json, cell d512_l8_h8_lr0.0005_m0.3), and panel a reads the hybrid grid search (s05_gridsearch_grid_hybrid.json). All panels are recomputed under the unchanged protocol; the species-input results of 2026-11-12 are kept in runs_paper/f03_species_1112."
+  },
+  {
+   "date": "2026-11-18",
+   "by": "project lead",
+   "change": "Panel b now shows the Bray-Curtis similarity of the recovered hidden composition (block `recover_bc`) instead of top-10 accuracy, with a position-aware k-NN control. The metric was chosen after an exploratory run (scripts/paper/eval_pending/x_recover_metrics.py, runs_paper/x_recover/hybrid_selected_v2.json) that also computed AUROC and top-k hit rate; this is reported. The top-10 curve and the exploratory metrics go to the supplement. Panel c and all other panels are unchanged; only `recover_bc` is computed."
+  },
+  {
+   "date": "2026-11-18",
+   "by": "project lead",
+   "change": "Panel e reference embeddings extended to every released size of the four reference models (MGM; MGM2 small/medium/large/XL; Waypoint 6M/45M/170M; Susagi small/large), all with mean pooling (MGM2-XL was CLS before; now mean pooling, consistent with Fig 1). Only `abund` is recomputed; read-out settings unchanged."
+  },
+  {
+   "date": "2026-11-18",
+   "by": "project lead",
+   "change": "New panel f (block `species`): species-level read-out and within-genus log ratio, promoted from exploratory check 1 (x_oralcheck_run.py) after seeing its result; uses the same runs, folds, ridge and all reference models/sizes as panel e. Layout becomes 3 rows (a b c / d / e f). Only `species` is computed."
+  },
+  {
+   "date": "2026-11-18",
+   "by": "project lead",
+   "change": "Panels e and f merged into one panel e with two halves (left = genus abundance, block `abund`; right = within-genus species ratio, block `species`). Labelling only; nothing recomputed."
+  },
+  {
+   "date": "2026-11-22",
+   "by": "project lead",
+   "change": "The paper model switched to the final input (hybrid tokens, species first, species-only masking, attention to genus-level tokens x 0.1). The model source is now the grid search redone on this input (runs_paper/gs_spf/selected.json, cell d512_l12_h8), panel a reads that grid search (s05_gridsearch_grid_spf.json), and the md5 of c02_pretrain.py, data.py and model.py are those of the code that trained it. Because this model only ever predicts species, panels b and c hide species positions only and renormalise every prediction (model, untrained, rank prior, k-NN) on species tokens; the tercile of panel c is the rank among species. Panels d and e are computed under the unchanged protocol. The hybrid results of 2026-11-18 are kept in runs_paper/f03_hybrid_1118."
+  },
+  {
+   "date": "2026-11-28",
+   "by": "project lead",
+   "change": "Paths/directories only (data layout + scripts reorganisation: scripts/paper/core split into scripts/model, scripts/paper/lib, scripts/paper/bench); md5 keys are now paths relative to scripts/ and were recomputed for the path-rewritten files; training/eval logic unchanged; check by probe reproduction."
+  },
+  {
+   "date": "2026-12-05",
+   "by": "project lead",
+   "change": "Panel a now draws only the architecture grid (grid A, 24 cells) and boxes only the single lowest-loss cell, which is the paper model. Model selection now uses stage-1 validation loss alone over grid A; learning rate (5e-4) and mask ratio (0.15) are treated as a-priori fixed design values and are not searched. The lr x mask scan (grid B) is reported only as a sensitivity check in Table S5 and does not enter selection. Numbers and the model checkpoint are unchanged; only the presentation of panel a and the selection narrative change."
+  },
+  {
+   "date": "2026-12-05",
+   "by": "project lead",
+   "change": "Panel c gains a fourth control, the position-aware k-NN (knn_pos) already used in panel b, sharing the same neighbour tables and parameters. This lets panel c check whether the rare-species recovery could be matched by a strong context-using simple baseline, not only by the weakest control. Only `recover` is recomputed; panels a, b, d, e and all other numbers are unchanged. Panel b is refactored to share the k-NN helpers but reproduces bit-identically."
+  },
+  {
+   "date": "2026-12-05",
+   "by": "project lead",
+   "change": "Panel b switches from Bray-Curtis composition similarity (recover_bc) to top-10 accuracy (the `top10` curve already stored in `recover`), because the composition metric was hard to read and its controls fell as more species stayed visible (they only carry an average composition, while the truth gets sharper) — easy to misread as 'more information is worse'. `recover_bc` is kept as a supplement. Panel c already shows top-10 by tercile, so b and c now share the same metric. No new compute: the top-10 numbers are reused from the existing `recover.json`; only the plotting (`panel_b`) and labels changed. Numbers unchanged."
+  },
+  {
+   "date": "2026-12-05",
+   "by": "project lead",
+   "change": "New panel f: cosine similarity between mean-pooled embeddings of the reconstructed and original composition (imitates MGM Fig 2b), x = species left visible 10-100% step 10. Adds one compute step `embed_cos` (results/embed_cos.json); panels a-e unchanged."
+  },
+  {
+   "date": "2026-12-05",
+   "by": "project lead",
+   "change": "Moved the MGM-style embedding-cosine panel from f to b, changed it to a box plot and to OralMicro-FM only (no title 'Reconstructed composition'). Recompute: embed_cos now stores per-sample cosine values and computes only the selected condition; the 4-condition json is backed up in results/_bak_pre_box/. Other panels shift: old b->c, c->d, d->e, e->f; their numbers are unchanged. Whole figure relaid out to 4 rows / 6 panels."
+  },
+  {
+   "date": "2026-12-06",
+   "by": "project lead",
+   "change": "Polished Figure 3 after audit: (1) panel b drops visible=100% (which actually masked 1 species due to min(len(cand)-1, ...) in embed_cos) to plot 10-90%, and overlays the untrained mean dashed line merged from results/_bak_pre_box/embed_cos_4cond_1205.json (verified exact match on selected means); (2) panel a colormap range restricted to Grid A only; (3) panel d ylim tightened to 0-88 (below 100%) and title space before % removed; (4) panel f OralMicro-FM tick labels bolded; (5) synced stale panel letters in this json."
+  }
+ ],
+ "embed_cos": {
+  "panel": "b (box plot for OralMicro-FM + untrained mean dashed line, 10-90%)",
+  "what": "Give the model a share of a run's species (10-90% visible; hidden positions become [MASK], rank positions stay visible), let it fill every hidden position with its top-1 species, then embed both the reconstructed and the original composition by mean pooling over taxon tokens and take the cosine similarity. 12-06: drops 100% (which masked 1 species) and overlays the untrained mean dashed line from the exact-matched 4-condition run.",
+  "visible": [
+   10,
+   20,
+   30,
+   40,
+   50,
+   60,
+   70,
+   80,
+   90
+  ],
+  "n_runs": 1000,
+  "seed": 0,
+  "note": "MGM's own figure used a CLM (causal, generate the whole sentence) on genus tokens; ours is MLM (independent per-position top-1) on species tokens, so the absolute levels are not comparable. In particular the metric saturates when most species stay visible (untrained is already high), which is exactly why it should be read with its controls, not alone. 12-05 pm: this panel is read without its controls in the figure, so its saturation at high visible share must be stated in the caption. Controls' old values: untrained 0.23->0.83, random 0.24->0.81, keep[MASK] 0.34->0.84 (10->80%); they converge with the model at >=80% visible."
+ }
+}

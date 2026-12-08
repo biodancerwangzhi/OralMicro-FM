@@ -1,0 +1,29 @@
+{
+ "figure": "5",
+ "title": "Deployment robustness under sequencing depth thinning, random taxon dropout, and cross-V-region transfer",
+ "locked": null,
+ "rules": [
+  "The model is the cell selected by the grid search (runs_paper/gs_spf/selected.json), last.pt. No other checkpoint is evaluated, the old runs/ directory is never read, and the lockbox is never touched.",
+  "The untrained control has the same architecture and encoding with randomly initialised weights (seed 0).",
+  "All 4 core tasks (site, perio, oscc, age) use strictly heldout samples from 16S_subj_v1 (zero lockbox).",
+  "Depth thinning and taxon dropout fit linear probes on unperturbed full training folds and evaluate on perturbed test folds under 5-fold fold_grp CV (study-disjoint).",
+  "Cross-V-region transfer (V3-V4 -> V4 and V4 -> V3-V4) excludes all studies present in both regions.",
+  "The plot script only reads runs_paper/f08/pilot_stress.json. No number is typed by hand."
+ ],
+ "inputs": {
+  "stress": "runs_paper/f08/pilot_stress.json"
+ },
+ "tasks": [
+  "site",
+  "perio",
+  "oscc",
+  "age"
+ ],
+ "model": {
+  "source": "runs_paper/gs_spf/selected.json",
+  "ckpt": "last"
+ },
+ "untrained": {
+  "seed": 0
+ }
+}

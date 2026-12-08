@@ -1,0 +1,69 @@
+{
+  "figure": "S14",
+  "title": "Taxonomic structure of the taxon-token embeddings",
+  "locked": "2026-11-11",
+  "rules": [
+    "Same model source and untrained control as Figure 2 (runs_paper/gs_spf/selected.json, last.pt; random initialisation seed 0).",
+    "Panel a: no sample data enters, only the input token-embedding matrix and the HOMD lineage of each species token. Panel b (added 2026-11-22, see amendments) reads corpus samples: held-out samples define the truth, training samples give the reference line.",
+    "This file is not edited once the official run starts."
+  ],
+  "code": {
+    "dir": "scripts",
+    "md5": {
+      "model/c02_pretrain.py": "83778d5ed496a872b252add0b8f598bf",
+      "model/data.py": "39c666e8aebf9c7514f5bf95f6f5a802",
+      "model/model.py": "daa39cf82feaa226bf1bd2f2bce85a43",
+      "paper/lib/paperlib.py": "6bd845a77d04026a2c6e14d9447d2c16"
+    }
+  },
+  "out": "runs_paper/s14",
+  "model": {
+    "source": "runs_paper/gs_spf/selected.json",
+    "ckpt": "last"
+  },
+  "untrained": {
+    "seed": 0
+  },
+  "knn": {
+    "what": "for every species token, the share of its k nearest tokens (cosine on mean-centred embeddings) that share its phylum / class / order / family / genus; chance = expected share for a random neighbour",
+    "taxonomy": "data/ref/ehomd/HOMD_16S_rRNA_RefSeq_V16.03.qiime.taxonomy",
+    "token_key": "text before the first underscore of the token",
+    "k": 10,
+    "levels": [
+      "phylum",
+      "class",
+      "order",
+      "family",
+      "genus"
+    ]
+  },
+  "cooc": {
+    "what": "panel b: for every pair of species, does the cosine of their vectors (mean-centred) recognise the pairs that co-occur strongly in held-out samples? truth = phi coefficient of presence / absence in the held-out samples of the pretraining corpus (qc 1) at least min_phi, among species present in at least min_prev_heldout of the held-out samples. Vectors: output-layer weights, input token embedding (the matrix of panel a), input token + genus embedding; the same for the untrained network. References: phi computed directly on the training samples (no model), and the same-genus indicator. ROC curves, AUROC and AUPRC, for all pairs and for pairs of different genera. One model, one seed; no intervals.",
+    "min_phi": 0.3,
+    "min_prev_heldout": 0.02,
+    "roc_points": 201,
+    "out_file": "s14_cooc_results.json"
+  },
+  "amendments": [
+    {
+      "date": "2026-11-18",
+      "by": "project lead",
+      "change": "The paper model switched to hybrid input; the model source is now runs_paper/gs_hybrid/selected.json (cell d512_l8_h8_lr0.0005_m0.3). Protocol unchanged; no official run had been made before this change."
+    },
+    {
+      "date": "2026-11-22",
+      "by": "project lead",
+      "change": "The paper model switched to the final input (species first, species-only masking); the model source is now runs_paper/gs_spf/selected.json (cell d512_l12_h8) and the md5 of the core files are those of the code that trained it. Protocol unchanged. The hybrid result of 2026-11-18 is kept in runs_paper/s14_hybrid_1118."
+    },
+    {
+      "date": "2026-11-22",
+      "by": "project lead",
+      "change": "Panel b added (vector similarity against held-out co-occurrence). It was first tried the same day with a temporary script (scripts/tmp/tmp_cooc_metrics.py) on the same model, so it is post hoc; thresholds are those of the trial and were not tuned. Rule 2 now applies to panel a only. Panel a, its protocol and its result file are unchanged."
+    },
+    {
+      "date": "2026-11-28",
+      "by": "project lead",
+      "change": "Paths/directories only (data layout + scripts reorganisation: scripts/paper/core split into scripts/model, scripts/paper/lib, scripts/paper/bench); md5 keys are now paths relative to scripts/ and were recomputed for the path-rewritten files; training/eval logic unchanged; check by probe reproduction."
+    }
+  ]
+}

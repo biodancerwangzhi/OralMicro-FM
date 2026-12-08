@@ -1,0 +1,16 @@
+package	status	contents	size	used_by	licence
+preprocess_metadata.tar.gz	packed	data/preprocess/metadata/*.tsv (no metadata_raw/, no test/)	12M	preprocess/s16/build.sh, preprocess/wgs/build.sh	CC-BY-4.0
+preprocess_metadata_test.tar.gz	packed	data/preprocess/metadata/test/	11K	preprocess/*/build.sh --test	CC-BY-4.0
+preprocess_ehomd_V16.03.tar.gz	packed	data/external/ehomd/: HOMD_16S_rRNA_RefSeq_V16.03.fasta, qiime.taxonomy, ecoli_16S_J01859.fa, ehomd_V16.03.sintax.fa, ehomd_V16.03.info.tsv, HOMD_body_sites_table_v1.0.csv, HOMD_taxon_table_v4.3.csv	1.9M	preprocess/lib.sh pre_refs; s02_build_tables, c01_*, whitelist, bench_methods, S1 traits	eHOMD terms (https://www.homd.org)
+preprocess_tables_16s.tar.gz	packed	data/preprocess/tables_16s/	225M	s16/corpus/c01_build_corpus.py	CC-BY-4.0
+preprocess_tables_wgs16s.tar.gz	packed	data/preprocess/wgs16s/tables_wgs_985/	8.5M	wgs/corpus/c01_wgs_testset.py	CC-BY-4.0
+preprocess_func_tables.tar.gz	packed	data/preprocess/func/tables/ (merged only; no per_run/, no humann_mapping/)	4.1M	paper (functional panels, Fig. 6)	CC-BY-4.0
+model_corpus_16S_subj_v1.tar.gz	packed	data/preprocess/corpus/16S_subj_v1/	68M	model/download.sh	CC-BY-4.0
+model_corpus_WGS_985_test.tar.gz	packed	data/preprocess/corpus/WGS_985_test/	2.3M	paper (WGS test, Fig. 6)	CC-BY-4.0
+model_oralmicro_fm.tar.gz	packed	models/oralmicro_fm/ (frozen OralMicro-FM d512_l12_h8 weights + config + vocab)	141M	model/download.sh, paper/download.sh, oralmicro-fm package	CC-BY-4.0
+paper_bench.tar.gz	packed	data/preprocess/bench/{tasks,feat,run_meta_joined.parquet,dup_groups.tsv,mgnify_oral_analyses.tsv} (no tasks_frozen_1117_bak)	31M	paper/download.sh	CC-BY-4.0
+paper_bench_mgnify.tar.gz	packed	data/preprocess/bench_mgnify/{tasks,feat,run_meta_joined.parquet,mgnify/tax_long.tsv,mgnify/candidates.tsv}	26M	paper/download.sh, s16/corpus/c01_build_corpus.py	CC-BY-4.0 (MGnify data: EMBL-EBI terms)
+paper_bench_wgs.tar.gz	packed	data/preprocess/bench_wgs/	1.2M	paper/download.sh	CC-BY-4.0
+paper_figure_results.tar.gz	packed	runs_paper/{f01..f08,gs_spf,s14,supp} final *_results.json / *.npz source data for Figs. 1-8 and Supplementary Figs. S1, S3-S6	1.5M	paper plotting scripts	CC-BY-4.0
+model_corpus_16S_subj_v1_n2000.tar.gz	optional (on LAN)	data/preprocess/corpus/16S_subj_v1_n2000/ (can also be generated locally via corpus_subset.py)	small	model/download.sh --test	CC-BY-4.0
+paper_bench_results.tar.gz	optional (on LAN)	data/preprocess/bench/results/ (raw per-fold probe outputs; figure summaries already in paper_figure_results.tar.gz)	~1.4G	paper/download.sh --results	CC-BY-4.0

@@ -1,0 +1,37 @@
+{
+ "figure": "7",
+ "title": "Zero-shot early childhood caries risk prediction and longitudinal progression tracking",
+ "locked": null,
+ "rules": [
+  "The model is the cell selected by the grid search (runs_paper/gs_spf/selected.json), last.pt. No other checkpoint is evaluated, the old runs/ directory is never read, and the lockbox is never touched.",
+  "The untrained control has the same architecture and encoding with randomly initialised weights (seed 0).",
+  "No model weights are fine-tuned on either longitudinal ECC cohort; a linear probe (StandardScaler + LogisticRegression, C=0.01) is trained on cross-study bench/tasks/caries.tsv excluding the target cohort and applied zero-shot.",
+  "All target samples are strictly heldout QC=1 runs never seen in pretraining or probe fitting.",
+  "The plot script only reads runs_paper/f07/pilot_caries.json, runs_paper/f07/panel_d_onset.json, and runs_paper/f07/c1_temporal_inference.json. No number is typed by hand."
+ ],
+ "out": "runs_paper/f07",
+ "model": {
+  "source": "runs_paper/gs_spf/selected.json",
+  "ckpt": "last"
+ },
+ "untrained": {
+  "seed": 0
+ },
+ "cohorts": {
+  "cohort1": {
+   "study": "PRJEB86033",
+   "n_children": 89,
+   "n_runs": 2504,
+   "n_trans_teeth": 122,
+   "n_trans_children": 55,
+   "timepoints": ["T1", "T2", "T3", "T4", "T5"]
+  },
+  "cohort2": {
+   "study": "PRJNA803343",
+   "n_children": 250,
+   "n_runs": 1435,
+   "timepoints": ["T1", "T2", "T3"],
+   "ages": ["1 y", "2.5 y", "4 y"]
+  }
+ }
+}

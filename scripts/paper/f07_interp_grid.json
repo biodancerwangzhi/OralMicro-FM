@@ -1,0 +1,79 @@
+{
+ "figure": "6",
+ "title": "What the model learned about periodontal taxa without disease labels",
+ "locked": "draft 2026-11-19 (not locked)",
+ "rules": [
+  "The model is the cell selected by the grid search on the final input (runs_paper/gs_spf, cell d512_l12_h8), last checkpoint (masked prediction, as in Figure 3 b). Nothing is trained for this figure.",
+  "The list of known taxa (x_interp_markers.tsv) was fixed on 2026-11-19 before any result was seen and is not changed afterwards. pathogen = red and orange complexes plus the newer pathogens of the 2014 review; health = yellow, purple and blue complexes.",
+  "Samples are the plaque samples of the periodontitis task (subgingival, supragingival, dental plaque); none of them was seen in pretraining. Disease labels are used only to pick healthy samples (b) and as the truth of the label check (b, right). Panel d uses held-out samples of the pretraining corpus instead (see d and the 2026-11-22 amendment).",
+  "Every model number is shown beside the same network without training and beside simple co-occurrence in the pretraining corpus.",
+  "The run script computes every number; the plot script only reads them."
+ ],
+ "out": "runs_paper/f06",
+ "run": "runs_paper/gs_spf/s2/d512_l12_h8",
+ "markers": "scripts/paper/x_interp_markers.tsv",
+ "task": "bench/data/tasks/perio.tsv",
+ "sites": ["subgingival_plaque", "dental_plaque", "supragingival_plaque"],
+ "min_taxa": 8,
+ "min_prev": 0.02,
+ "mask_groups": 4,
+ "targets": "species tokens only: the model is trained with species-only masking, so only species positions are masked (genus-level tokens stay visible), predictions are renormalised on species tokens, and only species are scored",
+ "seeds": {"pg": "Porphyromonas gingivalis", "tf": "Tannerella forsythia", "td": "Treponema denticola", "ss": "Streptococcus sanguinis"},
+ "contrast_seed": "ss",
+ "scatter_seed": "pg",
+ "insert": "count = max(2, round(median relative abundance of the taxon among pool samples that contain it x sample total)); samples whose amplicon region cannot resolve the taxon, or where it would be cut by the length limit, are skipped",
+ "b": {
+  "what": "insert the seed into healthy plaque samples that lack it; the taxa of each sample are split into 4 groups that are masked in turn (the seed is never masked); the predicted distribution over taxa is averaged over all masked positions; rise = log mean probability with the seed minus without it, averaged over samples. Taxa present in at least 2% of the pool are scored. AUROC = known pathogens ranked above all other scored taxa.",
+  "label_check": "per taxon, log odds ratio of presence in periodontitis vs healthy samples, computed inside each study that holds at least 10 samples of each class and averaged over studies; Spearman across scored taxa between this and the rise. Added after the first rehearsal (post hoc)."
+ },
+ "c": {
+  "what": "the same insertion for every listed taxon (pool = all plaque samples, labels not used, at most 600 samples per taxon); M[i, j] = rise of j after inserting i, made symmetric by averaging the two directions. For display, the 32x32 Socransky matrix is double-centered (row and column means subtracted, grand mean added) and sorted within each complex by hierarchical clustering (average linkage, correlation distance) to sharpen block structure without changing the underlying AUROC metrics. AUROC = pairs in the same complex ranked above pairs in different complexes (six Socransky complexes); same side = both in red/orange or both in yellow/purple/blue; the third row also counts the newer pathogens as the disease side.",
+  "max_samples": 600,
+  "heatmap_groups": ["red", "orange", "yellow", "green", "purple", "blue"],
+  "heatmap_display": "double_centered_within_group_sort"
+ },
+ "d": {
+  "what": "mask one species B of a sample and read its log probability (renormalised on species tokens) for three inputs: the full sample, the sample without partner A, the sample without control C. A = the species of the sample, of another genus than B, with the highest phi with B (presence / absence in the training part of the pretraining corpus), required to be at least partner_min_phi. C = a species of the sample, of another genus than B, with |phi with B| below control_max_abs_phi, whose abundance rank is closest to that of A (at most control_rank_window ranks away). fall = log P(B | full) - log P(B | without X). Genus-level tokens stay in the input (plotted); the same with all genus-level tokens removed is reported as a check.",
+  "samples": "held-out samples of the pretraining corpus (split heldout, qc 1, all oral sites), drawn in random order until n_samples samples with at least min_species species are reached; up to targets_per_sample masked species per sample, each present in at least min_prev_target of the training samples. Red complex: for every ordered pair, the held-out samples that hold both (at most red_max_samples). The same on the plaque samples of the other panels is reported as a check and is not plotted.",
+  "reading": "A and C are chosen by co-occurrence, so this panel asks whether the model uses the co-occurring partner that is present in the sample; it is not a comparison with co-occurrence and not causal evidence.",
+  "statistics": "95% intervals by bootstrap over samples (n_boot draws); one-sided Wilcoxon signed-rank test on the per-sample mean of (fall without A - fall without C).",
+  "seed": 0,
+  "n_samples": 3000,
+  "min_species": 8,
+  "targets_per_sample": 2,
+  "min_prev_target": 0.01,
+  "partner_min_phi": 0.2,
+  "control_max_abs_phi": 0.05,
+  "control_rank_window": 5,
+  "red": ["Porphyromonas gingivalis", "Tannerella forsythia", "Treponema denticola"],
+  "red_max_samples": 400,
+  "red_min_samples": 10,
+  "n_boot": 2000
+ },
+ "f": {
+  "what": "Single-taxon 512-d contextual embedding (Output 2): for each representative ubiquitous oral species, extract its 512-d contextual hidden state h[pos] from the forward pass of each held-out plaque sample containing that species (perio.tsv, 1,625 plaque samples across 24 studies, none seen in pretraining). Evaluate 5-fold study-grouped StratifiedGroupKFold periodontitis AUROC (StandardScaler + LogisticRegression(C=0.01)) identically for OralMicro-FM contextual h[pos], untrained contextual h[pos], and that species' 1D relative abundance alone.",
+  "species": [
+   "Streptococcus sanguinis",
+   "Streptococcus mitis",
+   "Veillonella parvula",
+   "Actinomyces naeslundii",
+   "Prevotella intermedia",
+   "Parvimonas micra",
+   "Porphyromonas gingivalis",
+   "Tannerella forsythia",
+   "Treponema denticola"
+  ],
+  "n_splits": 5,
+  "C": 0.01
+ },
+ "g": {
+  "what": "Sample-level 512-d embedding shift (Output 3): insert a single species (Pg, Tf, Td, or health contrast Ss) into healthy plaque samples lacking it using the same insertion rule as panel b, compute the mean-pooled 512-d sample embedding before (Z_before) and after (Z_after) insertion, and measure cos(Z_after - Z_before, u_perio). For each sample from study s, the periodontitis centroid direction u_perio = normalize(mean(Z[perio, study != s]) - mean(Z[healthy, study != s])) is computed strictly leave-one-study-out to prevent study leakage. Compared against the untrained network.",
+  "seeds": ["pg", "tf", "td", "ss"],
+  "n_boot": 2000
+ },
+ "amendments": [
+  {"date": "2026-11-22", "by": "project lead", "change": "The paper model switched to the final input (species first, species-only masking). Because this model only ever predicts species, only species positions are masked, predictions are renormalised on species tokens and only species are scored (genus-level tokens were also masked and scored in the 2026-11-19 draft). The marker list, samples, seeds, insertion rule and controls are unchanged. The hybrid results of 2026-11-19 are kept in runs_paper/f06_hybrid_1119."},
+  {"date": "2026-11-22", "by": "project lead", "change": "Panel d added (remove a co-occurring partner). The rule and thresholds were first tried the same day with a temporary script (scripts/tmp/tmp_cooc_metrics.py) on the same model, so this panel is post hoc; the thresholds are those of that trial and were not tuned. Panels a to c are unchanged; they were recomputed only because this file changed. Results before this amendment are kept in runs_paper/f06_pre_d_1122."},
+  {"date": "2026-12-07", "by": "project lead", "change": "Reorganised Figure 6 into 7 independently lettered panels (a-g) covering all three model outputs: (1) masked probabilities (a schematic, b single-species insertion strip plot with right scatter moved to supplement, c double-centered & within-group hierarchically sorted 32x32 Socransky heatmap, d partner knockout boxplot, e red-complex 6-direction knockout dot plot), (2) single-taxon 512-d contextual embedding (f, 5-fold study-grouped CV vs untrained and 1D relative abundance), and (3) sample-level 512-d embedding shift upon single-species insertion (g, strictly leave-one-study-out periodontitis direction)."}
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "figure": "f02_method",
+ "title": "Figure 2 method schematic (panels a-d)",
+ "locked": "",
+ "doc": "自用/0_3图片设计.md, 图 2",
+ "run": "LAN, env fm-bench: python scripts/paper/f02_method_run.py",
+ "out": "runs_paper/f02/f02_method_results.json",
+ "a": {
+  "what": "corpus funnel and split",
+  "ena_done": 205704,
+  "ena_done_source": "自用/1_4数据预处理.md section 3: download + table pipeline status 'done' (2026-10-22 to 10-26); not recomputed here",
+  "corpus": "data/corpus/16S_subj_v1",
+  "tables": "build.json n_runs (runs with an eHOMD table in the corpus)",
+  "qc": "runs.tsv qc == 1 (build.json args: min_depth 1000 reads, min_tok 2 tokens)",
+  "split": "runs.tsv split (train / val / heldout; held-out expanded to every run of a held-out subject), counted among qc == 1",
+  "bench_runs": "bench/data/tasks/all_runs.txt",
+  "bench_check": "every benchmark run must be a held-out qc == 1 run; run.py stops otherwise",
+  "external": [
+   "MGnify",
+   "WGS test set"
+  ],
+  "external_note": "names only, no counts (user 2026-11-17)",
+  "reference": "eHOMD 16S rRNA RefSeq V16.03"
+ },
+ "b": {
+  "what": "one run -> token sequence; final input (user 2026-11-21): hybrid tokens, species tokens first (--sp-first), then genus-level 'Genus|unresolved' tokens, each group by read count",
+  "corpus": "data/corpus/16S_subj_v1",
+  "stats_runs": "train split, qc == 1 (the runs the selected model was trained on)",
+  "species_share": "per run: reads on species tokens / reads on all taxon tokens (species + Genus|unresolved, incl. Unassigned|unresolved); median over stats_runs. With hybrid every taxon read is in the input",
+  "n_species": "per run: number of species tokens; median over stats_runs",
+  "prefix_len": 6,
+  "truncated": "share of stats_runs with n_taxa > max_len - prefix_len (max_len from the model args)",
+  "example_filter": {
+   "split": "train",
+   "qc": 1,
+   "region": "V3-V4",
+   "platform": "ILLUMINA",
+   "mode": "merged"
+  },
+  "example_rule": "among runs passing example_filter, the one minimising |n_taxa / median - 1| + |species_share - median|; ties by row",
+  "n_show": {
+   "species": 2,
+   "genus": 1
+  },
+  "depth_names": "data.py DEPTH_EDGES / DEPTH_NAMES on runs.tsv depth",
+  "n_taxa": "per run: number of taxon tokens (species + Genus|unresolved); median and max over stats_runs",
+  "n_show_note": "the first n_show.species species tokens and the first n_show.genus genus-level tokens of the order above; the rest are counted",
+  "order": "as Encoder.encode with sp_first and deterministic ties: np.lexsort((token id, -reads, not species)); rank = position in this order"
+ },
+ "c": {
+  "what": "model and pretraining objectives, read from the selected model",
+  "selected": "runs_paper/gs_spf/selected.json",
+  "files": [
+   "args.json",
+   "train.log",
+   "done.json"
+  ],
+  "pairs": "args.json pairs (kind column: rep = same sample several runs, dup = cross-study re-upload)",
+  "objective_text": "L = L_mask + con_w * L_InfoNCE; masking on species positions only (mask_sp; genus-level tokens are never masked or predicted), 80% [MASK] / 10% random species / 10% unchanged (data.py mask_mlm); positions drawn with weight 1/sqrt(document frequency + 1) when mask_weight = invfreq; attention weights on genus-level tokens are multiplied by g_attn before renormalising (model.py); con_fold = 0 (views do not fold species into genus); sample embedding = mean over taxon positions (species and genus-level)",
+  "draft_selected": "runs_paper/gs/selected.json",
+  "draft_note": "--draft reads the species-mode selected cell for layout only (kept from 11-17; not needed now)",
+  "require": {
+   "tax": "hybrid",
+   "sp_first": true,
+   "mask_sp": true
+  }
+ },
+ "d": {
+  "what": "route comparison (schematic, no scores) and the task x split table",
+  "summary": "bench/data/tasks/summary.tsv",
+  "summary_rule": "rows with included == True",
+  "general_route": [
+   [
+    "MAPseq + SILVA genus table",
+    "MGM, Waypoint"
+   ],
+   [
+    "MAPref 99% / 97% OTUs",
+    "MGM2, Susagi"
+   ]
+  ],
+  "oral_route": [
+   "eHOMD species tokens first, then genus-level tokens",
+   "OralMicro-FM"
+  ],
+  "shared": "same runs, labels and folds; frozen embedding + linear probe",
+  "splits": [
+   [
+    "grp",
+    "study-grouped 5-fold (main)"
+   ],
+   [
+    "grp1-4",
+    "4 more grouped partitions"
+   ],
+   [
+    "rand",
+    "random 5-fold"
+   ],
+   [
+    "loso",
+    "leave one study out (disease tasks)"
+   ]
+  ],
+  "loso_tasks": "benchlib.DISEASE among the included tasks"
+ },
+ "amendments": [
+  "2026-11-22: model source changed from runs_paper/gs_hybrid/selected.json to runs_paper/gs_spf/selected.json (final input fixed by the user 2026-11-21: hybrid + sp-first + mask-sp + con-fold 0 + g-attn 0.1); panel b order and shown tokens, panel c masking text changed accordingly. Hybrid version of 11-18 kept as *.bak_1122hybrid, runs_paper/f02/f02_method_results.hybrid_1118.json, work/figures/f02_method_hybrid_1118.*"
+ ]
+}

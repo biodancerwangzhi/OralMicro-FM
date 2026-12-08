@@ -1,0 +1,58 @@
+# 图 6 试跑用的已知菌名单。2026-11-19 在看到任何结果之前定下，之后不改。
+# 来源 1：Socransky et al. 1998 J Clin Periodontol 25:134（龈下菌复合体；名字按 HOMD 现名）
+# 来源 2：Pérez-Chaparro et al. 2014 J Dent Res 93:846（新发现的牙周致病菌，17 个中等证据的种 / 型）
+#        这 17 个是凭记忆列的（门和个数与摘要一致），正式用之前要对照原文表格核一遍。
+# role：pathogen = 红、橙复合体和来源 2；health = 黄、紫、蓝复合体；neutral = 绿复合体和未归类
+# name 必须和 vocab.tsv 的 name 列完全一样；一个名字对应多个 token 时全部算。
+name	group	role	source
+Porphyromonas gingivalis	red	pathogen	Socransky1998
+Tannerella forsythia	red	pathogen	Socransky1998
+Treponema denticola	red	pathogen	Socransky1998
+Fusobacterium nucleatum_sensu_stricto	orange	pathogen	Socransky1998
+Fusobacterium polymorphum	orange	pathogen	Socransky1998
+Fusobacterium vincentii	orange	pathogen	Socransky1998
+Fusobacterium periodonticum	orange	pathogen	Socransky1998
+Prevotella intermedia	orange	pathogen	Socransky1998
+Prevotella nigrescens	orange	pathogen	Socransky1998
+Parvimonas micra	orange	pathogen	Socransky1998
+Campylobacter rectus	orange	pathogen	Socransky1998
+Campylobacter showae	orange	pathogen	Socransky1998
+Campylobacter gracilis	orange	pathogen	Socransky1998
+Hornefia nodatum	orange	pathogen	Socransky1998
+Streptococcus constellatus	orange	pathogen	Socransky1998
+Streptococcus mitis	yellow	health	Socransky1998
+Streptococcus oralis	yellow	health	Socransky1998
+Streptococcus sanguinis	yellow	health	Socransky1998
+Streptococcus gordonii	yellow	health	Socransky1998
+Streptococcus intermedius	yellow	health	Socransky1998
+Capnocytophaga gingivalis	green	neutral	Socransky1998
+Capnocytophaga sputigena	green	neutral	Socransky1998
+Capnocytophaga ochracea	green	neutral	Socransky1998
+Campylobacter concisus	green	neutral	Socransky1998
+Eikenella corrodens	green	neutral	Socransky1998
+Aggregatibacter actinomycetemcomitans	green	neutral	Socransky1998
+Veillonella parvula	purple	health	Socransky1998
+Schaalia odontolytica	purple	health	Socransky1998
+Actinomyces naeslundii	blue	health	Socransky1998
+Actinomyces oris	blue	health	Socransky1998
+Actinomyces viscosus	blue	health	Socransky1998
+Actinomyces israelii	blue	health	Socransky1998
+Actinomyces gerencseriae	blue	health	Socransky1998
+Selenomonas noxia	none	neutral	Socransky1998
+Filifactor alocis	review	pathogen	PerezChaparro2014
+Porphyromonas endodontalis	review	pathogen	PerezChaparro2014
+Paludibacteraceae [G1] bacterium HMT-274	review	pathogen	PerezChaparro2014
+Nanoperiomorbus periodonticus	review	pathogen	PerezChaparro2014
+Anaerovoracaceae [G5] saphenum	review	pathogen	PerezChaparro2014
+Mogibacterium timidum	review	pathogen	PerezChaparro2014
+Peptostreptococcus stomatis	review	pathogen	PerezChaparro2014
+Anaeroglobus geminatus	review	pathogen	PerezChaparro2014
+Selenomonas sputigena	review	pathogen	PerezChaparro2014
+Enterococcus faecalis	review	pathogen	PerezChaparro2014
+Desulfobulbus oralis	review	pathogen	PerezChaparro2014
+Treponema lecithinolyticum	review	pathogen	PerezChaparro2014
+Treponema medium	review	pathogen	PerezChaparro2014
+Treponema vincentii	review	pathogen	PerezChaparro2014
+Fretibacterium fastidiosum	review	pathogen	PerezChaparro2014
+Fretibacterium sp. HMT-360	review	pathogen	PerezChaparro2014
+Fretibacterium sp. HMT-362	review	pathogen	PerezChaparro2014

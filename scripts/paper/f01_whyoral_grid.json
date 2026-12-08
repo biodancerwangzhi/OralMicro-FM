@@ -1,0 +1,226 @@
+{
+ "figure": "f01_whyoral",
+ "title": "Figure 1 why an oral-specific model (panels a-d)",
+ "locked": "2026-11-17 (a revised same day: log2FC of S. sanguinis / S. mutans; sobrinus dropped, 8/18 studies agree; d replaced by pan-ecosystem corpora, old d kept as d_niche)",
+ "doc": "自用/0_3图片设计.md, 图 1",
+ "run": "LAN, env fm-bench: python scripts/paper/f01_whyoral_run.py",
+ "out": "runs_paper/f01/f01_whyoral_results.json",
+ "a": {
+  "what": "same genus, opposite species: caries cases vs controls; genus composition left, per-species log2FC inside Streptococcus right",
+  "task": "bench/data/tasks/caries.tsv",
+  "feat": "bench/data/feat",
+  "y_case": 1,
+  "y_control": 0,
+  "abundance": "per run: counts / run total; group value = mean over the runs of that group",
+  "genera": [
+   "Streptococcus",
+   "Prevotella",
+   "Fusobacterium"
+  ],
+  "other": "1 - sum of the listed genera",
+  "zoom_genus": "Streptococcus",
+  "zoom_share": "species abundance / zoom-genus abundance, both group means; the genus' (unresolved) token is in the denominator",
+  "health_species": [
+   "Streptococcus sanguinis"
+  ],
+  "disease_species": [
+   "Streptococcus mutans"
+  ],
+  "cosine_genus": "cosine(case mean genus vector, control mean genus vector), all genera",
+  "cosine_species": "cosine(case share vector, control share vector) over all zoom-genus tokens incl. (unresolved) (reported, not drawn: dominated by the (unresolved) token)",
+  "cosine_species_all": "cosine of the mean species vectors over all species tokens (reported, not drawn)",
+  "log2fc": "log2((case mean + 1e-6) / (control mean + 1e-6)) of relative abundance; drawn for the listed species and for the zoom genus as reference",
+  "test": "two-sided Mann-Whitney U on per-run relative abundance, case vs control",
+  "study_direction": "studies with >= min_per_group runs in both groups; count those whose group-mean log2FC has the same sign as the pooled one",
+  "min_per_group": 5,
+  "hmt": "data/ref/ehomd/ehomd_V16.03.info.tsv",
+  "hmt_note": "species name -> HMT id(s) for the labels"
+ },
+ "b": {
+  "what": "V-region fragmentation: 6-mer cosine, same species V1-V2 vs V4 against different genera both V4",
+  "fasta": "data/ref/ehomd/HOMD_16S_rRNA_RefSeq_V16.03_full.fasta",
+  "info": "data/ref/ehomd/ehomd_V16.03.info.tsv",
+  "representative": "longest sequence per HMT",
+  "coords": "0-based slices of the raw reference sequence (not aligned to E. coli)",
+  "v12": [
+   27,
+   338
+  ],
+  "v4": [
+   515,
+   806
+  ],
+  "min_fragment_len": 100,
+  "k": 6,
+  "kmer_alphabet": "ACGT only; k-mers with other letters are skipped",
+  "n_cross_pairs": 5000,
+  "seed": 42,
+  "cross_pairs": "random HMT pairs (numpy default_rng(seed), choice without replacement) with different genera, until n_cross_pairs",
+  "test": "Mann-Whitney U, alternative: same-species values < cross-genus values",
+  "gene_len": 1542,
+  "vregions": [
+   [
+    "V1",
+    69,
+    99
+   ],
+   [
+    "V2",
+    137,
+    242
+   ],
+   [
+    "V3",
+    338,
+    533
+   ],
+   [
+    "V4",
+    576,
+    682
+   ],
+   [
+    "V5",
+    822,
+    879
+   ],
+   [
+    "V6",
+    986,
+    1043
+   ],
+   [
+    "V7",
+    1117,
+    1173
+   ],
+   [
+    "V8",
+    1243,
+    1294
+   ],
+   [
+    "V9",
+    1435,
+    1465
+   ]
+  ]
+ },
+ "c": {
+  "what": "species folded to Genus (unresolved) per V-region table",
+  "corpus": "data/corpus/16S_subj_v1",
+  "regions": [
+   "V1-V3",
+   "V3",
+   "V1-V2",
+   "V4",
+   "V3-V4"
+  ],
+  "resolved": "species tokens listed in resolvable.tsv for that region (s16/corpus/c01: resolved in >= 3 studies of that region, train runs)",
+  "collapsed": "number of species tokens in vocab.tsv - resolved",
+  "right": {
+   "schematic": true,
+   "note": "illustration, not data; values fixed here",
+   "rows": [
+    "Study A (V3-V4)",
+    "Study B (V1-V3)"
+   ],
+   "cols": [
+    "Tannerella forsythia",
+    "Treponema denticola",
+    "Porphyromonas gingivalis",
+    "Porphyromonas (unresolved)"
+   ],
+   "values": [
+    [
+     12,
+     10,
+     15,
+     0
+    ],
+    [
+     12,
+     10,
+     0,
+     15
+    ]
+   ]
+  }
+ },
+ "d": {
+  "what": "pan-ecosystem corpora: MicrobeAtlas samples by environment (top); how much of our oral benchmark the pan-ecosystem resources cover (bottom)",
+  "env_table": "/mnt/data/oralfm/microbeatlas/samples.env.info.tsv",
+  "env_source": "https://microbeatlas.org/downloads/samples/samples.env.info.tsv (last-modified 2026-01-29), one row per MicrobeAtlas sample",
+  "env_rule": "column 2 = environment labels ('|' between labels, ';' between levels), column 3 = tags. Each sample goes to the first matching category: human oral = any label 'animal;human' and tag 'oral'; human gut = 'animal;human' and tag 'gut'; other human = 'animal;human'; otherwise by the top level of the first label: animal -> other animals, soil, aquatic, plant; empty -> unannotated",
+  "categories": [
+   "Human oral",
+   "Human gut",
+   "Other human",
+   "Other animals",
+   "Soil",
+   "Aquatic",
+   "Plant",
+   "Unannotated"
+  ],
+  "bench_runs": "bench/data/tasks/all_runs.txt",
+  "ma_rule": "a benchmark run is in MicrobeAtlas if it equals the run part (before '.') of a MAP_SID",
+  "mgnify_oral": "bench/data/mgnify_oral_analyses.tsv",
+  "mgnify_rule": "a benchmark run is in MGnify if it is the run_accession or one of ena_run_accessions of an analysis in this table (all MGnify analyses with an Oral biome, from scripts/build_oral_catalog.py)",
+  "feat": "bench/data/feat",
+  "vocab": {
+   "MGM": "refs/models/MGM/mgm/resources/phylogeny.csv",
+   "Waypoint": "refs/models/Waypoint_hf/Waypoint-170m/vocab.json"
+  },
+  "vocab_rule": "genera of our benchmark genus table whose exact name is in the model vocabulary (MGM: first column of phylogeny.csv without 'g__'; Waypoint: vocab keys starting 'g__'); the 'Unassigned' column (reads our table could not place in any genus) is left out of both counts; read share = reads of matched genera / reads of all assigned genera, pooled over the 37,344 runs",
+  "vocab_exclude": [
+   "Unassigned"
+  ]
+ },
+ "d_niche": {
+  "what": "(not drawn since 11-17; kept for a supplementary figure) intra-oral niches: genus vs species cross-site divergence, biofilm species co-occurrence",
+  "feat": "bench/data/feat",
+  "site_task": "bench/data/tasks/site.tsv",
+  "sites": [
+   "supragingival_plaque",
+   "subgingival_plaque",
+   "tongue",
+   "buccal_mucosa",
+   "saliva"
+  ],
+  "n_per_site": 500,
+  "seed": 42,
+  "sampling": "one numpy default_rng(seed); genus level first, then species, sites in the order above",
+  "clr": "log(count + 0.5) minus the run mean",
+  "divergence": "per site: 1 - mean over the other sites of cosine(CLR centroid of this site, CLR centroid of the other)",
+  "ratio": "mean species divergence / mean genus divergence",
+  "cooc_species": [
+   "Streptococcus sanguinis",
+   "Veillonella parvula",
+   "Streptococcus gordonii",
+   "Fusobacterium nucleatum_sensu_stricto",
+   "Prevotella intermedia",
+   "Parvimonas micra",
+   "Porphyromonas gingivalis",
+   "Tannerella forsythia",
+   "Treponema denticola"
+  ],
+  "complexes": [
+   [
+    "Early Commensal",
+    0,
+    3
+   ],
+   [
+    "Bridging",
+    3,
+    6
+   ],
+   [
+    "Pathogenic",
+    6,
+    9
+   ]
+  ],
+  "cooc": "Spearman correlation of log1p(counts) over all runs in feat/runs.txt"
+ }
+}

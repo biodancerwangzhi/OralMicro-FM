@@ -1,0 +1,60 @@
+{
+ "figure": "1",
+ "title": "Why an oral-specific model",
+ "status": "draft 2026-11-11: panels a, b, d only. Panels c, e, f are not designed yet and Susagi is not evaluated yet, so this file is not locked.",
+ "rules": [
+  "The run script only reads probe results that already exist in bench/results/probe; it trains and evaluates nothing, and never reads runs/.",
+  "Every task that passed the inclusion rule (bench/data/tasks/summary.tsv, included == True) is shown, whatever the outcome.",
+  "Score: AUROC for binary tasks, macro-F1 for body site, R2 for age. Higher is better for all three.",
+  "Every general model is read with the same pooling (mean over tokens) and the same linear probe as the two CLR baselines; the other pooling is collected too and kept in the results file for a supplementary table, not drawn in the main figure.",
+  "The run script computes every number, including the counts in the schematic; the plot script only reads the collected results. No number is typed by hand."
+ ],
+ "out": "runs_paper/f01",
+ "probe_dir": "bench/results/probe",
+ "tasks_dir": "bench/data/tasks",
+ "folds": 5,
+ "tasks": [
+  {"task": "perio", "label": "Periodontitis", "metric": "auroc"},
+  {"task": "caries", "label": "Caries", "metric": "auroc"},
+  {"task": "oscc", "label": "OSCC", "metric": "auroc"},
+  {"task": "ibd", "label": "IBD", "metric": "auroc"},
+  {"task": "covid", "label": "COVID-19", "metric": "auroc"},
+  {"task": "hiv", "label": "HIV", "metric": "auroc"},
+  {"task": "site", "label": "Body site", "metric": "macro_f1"},
+  {"task": "sex", "label": "Sex", "metric": "auroc"},
+  {"task": "age", "label": "Age", "metric": "r2"}
+ ],
+ "metric_labels": {"auroc": "AUROC", "macro_f1": "macro-F1", "r2": "R2"},
+ "b": {
+  "panel": "b",
+  "what": "score of every row on every task; study-grouped 5-fold partition `grp`, linear probe (`lr`); mean score over tasks. Colour = score scaled within each task (column minimum lightest, column maximum darkest); no ranks",
+  "learner": "lr",
+  "split": "grp",
+  "rows": [
+   {"key": "clr_species", "label": "Species CLR", "group": "baseline", "feat": "clr-species-base"},
+   {"key": "clr_genus", "label": "Genus CLR", "group": "baseline", "feat": "clr-genus-base"},
+   {"key": "wp170m", "label": "Waypoint-170M", "group": "model", "family": "Waypoint", "feat": "emb-wp170m_base_mean", "feat_alt": "emb-wp170m_base_last"},
+   {"key": "wp45m", "label": "Waypoint-45M", "group": "model", "family": "Waypoint", "feat": "emb-wp45m_base_mean", "feat_alt": "emb-wp45m_base_last"},
+   {"key": "wp6m", "label": "Waypoint-6M", "group": "model", "family": "Waypoint", "feat": "emb-wp6m_base_mean", "feat_alt": "emb-wp6m_base_last"},
+   {"key": "mgm", "label": "MGM", "group": "model", "family": "MGM", "feat": "emb-mgm_base_mean", "feat_alt": "emb-mgm_base_last"},
+   {"key": "mgm2_xl", "label": "MGM2-XL", "group": "model", "family": "MGM2", "feat": "emb-mgm2_xlarge_base_mean_pool", "feat_alt": "emb-mgm2_xlarge_base_cls"},
+   {"key": "mgm2_l", "label": "MGM2-L", "group": "model", "family": "MGM2", "feat": "emb-mgm2_large_base_mean_pool", "feat_alt": "emb-mgm2_large_base_cls"},
+   {"key": "mgm2_m", "label": "MGM2-M", "group": "model", "family": "MGM2", "feat": "emb-mgm2_medium_base_mean_pool", "feat_alt": "emb-mgm2_medium_base_cls"},
+   {"key": "mgm2_s", "label": "MGM2-S", "group": "model", "family": "MGM2", "feat": "emb-mgm2_small_base_mean_pool", "feat_alt": "emb-mgm2_small_base_cls"},
+   {"key": "susagi_l", "label": "Susagi-L", "group": "model", "family": "Susagi", "feat": "emb-susagi_large_mean"},
+   {"key": "susagi_s", "label": "Susagi-S", "group": "model", "family": "Susagi", "feat": "emb-susagi_small_mean"}
+  ]
+ },
+ "d": {
+  "panel": "d",
+  "what": "species CLR score minus genus CLR score with the same learner on the main study-grouped partition `grp`; bars only, no other partitions",
+  "species": "clr-species-base",
+  "genus": "clr-genus-base",
+  "learners": [
+   {"key": "lr", "label": "linear"},
+   {"key": "rf", "label": "random forest"},
+   {"key": "xgb", "label": "XGBoost"}
+  ],
+  "split": "grp"
+ }
+}

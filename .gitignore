@@ -1,0 +1,52 @@
+# Secrets & local configuration (NEVER commit)
+hf_token.txt
+.env
+.env.*
+*.pem
+*.key
+.claude/
+
+# Private notes, drafts, and internal logs
+自用/
+docs/
+archive_scripts/
+CS_run_humann.md
+runs_goal_lock.md
+runs_goal_state.md
+todo.md
+任务.md
+模型理解.md
+消融参数对照.md
+项目主要结果及todo.md
+
+# Data, pretrained weights, references, and experiment outputs
+# (Distributed via Zenodo: https://doi.org/10.5281/zenodo.24944059)
+data/
+models/
+runs/
+runs_clean_ofat/
+runs_paper/
+refs/
+work/
+env_rebuild/
+zenodo_upload/*.tar.gz
+
+# Python build, cache, and test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

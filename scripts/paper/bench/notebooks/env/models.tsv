@@ -1,0 +1,14 @@
+model	source	version	file	md5
+MGM	git https://github.com/HUST-NingKang-Lab/MGM.git	bee1469fe13116d1d09e74a6169b29f6cd5a3c26	-	-
+MGM2	git https://github.com/HUST-NingKang-Lab/MGM2.git	3b7ac1e681ab14a3964047a2f9eaaf02760b4a0d	-	-
+waypoint	git https://github.com/Outpost-Bio/waypoint.git	f45eee6d07a480bfc90f84ab8082bbc969dec15d	-	-
+microformer_mgm	pypi wheel	-	microformer_mgm-0.5.8-py3-none-any.whl	aae142c78b9ea82c32984ba045e9c94a
+waypoint_bio	pypi wheel	-	waypoint_bio-1.0.2-py3-none-any.whl	0a98e90482cab6b8d158f2d93921e2d7
+MGM/mgm/resources/general_model	weights	-	MGM/mgm/resources/general_model/pytorch_model.bin	70f66837dcbe9a68b66171099cda8b7d
+Waypoint_hf/Waypoint-6m	weights	-	Waypoint_hf/Waypoint-6m/model.safetensors	d78e5297ab1048920892d3d1fa5c49b0
+Waypoint_hf/Waypoint-45m	weights	-	Waypoint_hf/Waypoint-45m/model.safetensors	ac1ff4559c228f1cf3a070b0e0852e5f
+Waypoint_hf/Waypoint-170m	weights	-	Waypoint_hf/Waypoint-170m/model.safetensors	588e47d269896573d3d39be9a1838741
+MGM2_hf/models/small	weights	-	MGM2_hf/models/small/model.ckpt	7662060d7f10bd2e39ac98d8e6dd8832
+MGM2_hf/models/medium	weights	-	MGM2_hf/models/medium/model.ckpt	00ff7e233c67223d163b872f12b21fa6
+MGM2_hf/models/large	weights	-	MGM2_hf/models/large/model.ckpt	29853d1a31ee5980eff7eb424795a73a
+MGM2_hf/models/xlarge	weights	-	MGM2_hf/models/xlarge/model.ckpt	6f1175a6fb2dbe37e5f748ffd561314e

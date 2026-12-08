@@ -1,0 +1,51 @@
+{
+ "figure": "6",
+ "title": "Cross-modality generalisation from 16S to shotgun metagenomics",
+ "locked": null,
+ "rules": [
+  "The model is the cell selected by the grid search (runs_paper/gs_spf/selected.json), last.pt. No other checkpoint is evaluated, the old runs/ directory is never read, and the lockbox is never touched.",
+  "The untrained control has the same architecture and encoding with randomly initialised weights (seed 0).",
+  "No model weights are fine-tuned on shotgun metagenomic (WGS) data; only frozen embeddings or zero-shot masked token probabilities are used.",
+  "The run script computes every number; the plot script only reads runs_paper/f05/f05_wgs_results.json. No number is typed by hand."
+ ],
+ "out": "runs_paper/f05",
+ "model": {
+  "source": "runs_paper/gs_spf/selected.json",
+  "ckpt": "last"
+ },
+ "untrained": {
+  "seed": 0
+ },
+ "corpus_16s": "data/preprocess/corpus/16S_subj_v1",
+ "corpus_wgs": "data/preprocess/corpus/WGS_985_test",
+ "func_dir": "data/preprocess/func/tables",
+ "recover": {
+  "panel": "a (top-10 accuracy by visible share) and b (by abundance third at 85% visible)",
+  "what": "Zero-shot masked species recovery on all QC-passing shotgun metagenomic (WGS_985_test) runs using the 16S-pretrained model (species-only masking, 810 species tokens; exact same protocol and 16S training controls as Fig 3c/d).",
+  "n_wgs": null,
+  "hidden": [0.9, 0.8, 0.6, 0.4, 0.15],
+  "tercile_at_hidden": 0.15,
+  "seed": 0,
+  "prior_runs": 20000,
+  "prior_alpha": 1.0,
+  "knn": 50,
+  "knn_pos_mix": 0.1
+ },
+ "transfer": {
+  "panel": "c (three classification tasks: oral site, periodontitis, host sex; host age and dental caries stored for supplement)",
+  "what": "Linear probe trained on 16S benchmark runs (studies overlapping with WGS removed, 0 shared samples) and tested zero-shot on WGS runs; within-WGS study-grouped CV shown as reference.",
+  "tasks": ["site", "perio", "caries", "age", "sex"],
+  "main_tasks": ["site", "perio", "sex"],
+  "features": ["oralfm", "untrained", "clr_species", "clr_genus"]
+ },
+ "func": {
+  "panel": "d (KEGG Orthologs) and e (Gene Ontology); Pfam, EggNOG, and MetaCyc pathways stored for supplement",
+  "what": "16S -> HUMAnN 3.9 functional abundance prediction on 442 unique paired biological samples across 10 studies (leave-one-study-out multi-output Ridge with nested GroupKFold alpha selection). Evaluated both across all 442 OOF samples and strictly on heldout-16S samples (n=241, never seen in 16S pretraining); WGS MetaPhlAn 4 species CLR shown as within-WGS taxonomic ceiling.",
+  "targets": ["ko", "go", "pfam", "eggnog", "pathways"],
+  "main_targets": ["ko", "go"],
+  "min_prevalence": 0.20,
+  "pseudo": 1e-05,
+  "ridge_alphas_logspace": [-2, 4, 13],
+  "features": ["oralfm", "clr_genus", "clr_species", "pres_species", "untrained", "wgs_mpa_clr"]
+ }
+}
