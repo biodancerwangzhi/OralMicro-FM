@@ -226,7 +226,7 @@ def schematic_stage3(ax):
 
 # ---------------- Stage 1: Pre-onset screening ----------------
 
-def panel_a(ax, T):
+def panel_a(ax, T, CL):
     st = T["prospective_t1_healthy_teeth"]
     tps = ["T1", "T2", "T3", "T4", "T5"]
     x = np.arange(len(tps))
@@ -251,12 +251,12 @@ def panel_a(ax, T):
     hi = st["groups"]["High"]
     lo = st["groups"]["Low"]
     ratio = hi["raw_ever_c_rate"] / lo["raw_ever_c_rate"]
-    p_hl = st["high_vs_low_fisher_p"]
+    p_glmm = CL["stage1a"]["glmm_tertile"]["coefs"]["High_vs_Low"]["p"]
     ax.text(
         0.04, 0.56,
         f"Observed onset (H vs L):\n"
-        f"{100*hi['raw_ever_c_rate']:.1f}% vs {100*lo['raw_ever_c_rate']:.1f}%\n"
-        f"({ratio:.1f}×, {_fmt_p(p_hl)})",
+        f"{100*hi['raw_ever_c_rate']:.1f}% vs {100*lo['raw_ever_c_rate']:.1f}% ({ratio:.1f}×)\n"
+        f"Child GLMM {_fmt_p(p_glmm)}",
         transform=ax.transAxes, ha="left", va="top", fontsize=5.0, linespacing=1.18,
         bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=S.GREY["light"], lw=0.5),
     )
@@ -277,7 +277,7 @@ def panel_a(ax, T):
     leg.get_title().set_fontweight("bold")
 
 
-def panel_b(ax, D):
+def panel_b(ax, D, CL):
     rts = [-2, -1, 0, 1, 2]
     x_conf = -3.25
     x_rt = np.array(rts, dtype=float)
@@ -310,12 +310,13 @@ def panel_b(ax, D):
             markeredgecolor="black", markeredgewidth=0.35, label=lab, zorder=4 if key == "oralfm" else 3,
         )
 
-    p_fm = D["paired_pre_to_onset"]["oralfm"]["-1_to_0"]
-    p_un = D["paired_pre_to_onset"]["untrained"]["-1_to_0"]
+    p_fm_ch = CL["stage1b"]["paired_oralfm"]
+    p_un_ch = CL["stage1b"]["paired_untrained"]
     fm_y0 = next(r["mean"] for r in D["onset_aligned"]["oralfm"]["by_rel_t"] if r["rel_t"] == 0) - D["confident_h_baseline"]["oralfm"]["mean"]
     ax.annotate(
-        f"Paired onset jump:\nFM {p_fm['mean_delta']:+.3f} ({_fmt_p(p_fm['wilcoxon_p'])})\n"
-        f"Untr. {p_un['mean_delta']:+.3f} (NS)",
+        f"Paired jump ({p_fm_ch['n_children']} ch):\n"
+        f"FM {p_fm_ch['child_mean_delta']:+.3f} ({_fmt_p(p_fm_ch['child_wilcoxon_p'])})\n"
+        f"Untr. {p_un_ch['child_mean_delta']:+.3f} (NS)",
         xy=(-0.07, fm_y0 + 0.015), xytext=(-3.72, 0.455),
         fontsize=5.0, va="top", ha="left", linespacing=1.18,
         bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=S.GREY["light"], lw=0.5),
@@ -569,6 +570,7 @@ def main():
     a = ap.parse_args()
 
     T = json.load(open(S.ROOT / G["inputs"]["temporal_c1"]))
+    CL = json.load(open(S.ROOT / G["inputs"]["clustered_c1"]))
     D = json.load(open(S.ROOT / G["inputs"]["onset_d"]))
     KO = json.load(open(S.ROOT / G["inputs"]["stage2_ko"]))
     TR_C = json.load(open(S.ROOT / G["inputs"]["caries_treatment"]))
@@ -580,8 +582,8 @@ def main():
                           width_ratios=[0.64, 1.0, 1.06], hspace=0.48, wspace=0.46)
 
     ax_s1 = fig.add_subplot(gs[0, 0]); schematic_stage1(ax_s1)
-    ax_a = fig.add_subplot(gs[0, 1]); panel_a(ax_a, T)
-    ax_b = fig.add_subplot(gs[0, 2]); panel_b(ax_b, D)
+    ax_a = fig.add_subplot(gs[0, 1]); panel_a(ax_a, T, CL)
+    ax_b = fig.add_subplot(gs[0, 2]); panel_b(ax_b, D, CL)
 
     ax_s2 = fig.add_subplot(gs[1, 0]); schematic_stage2(ax_s2)
     ax_c = fig.add_subplot(gs[1, 1]); panel_c(ax_c, KO)

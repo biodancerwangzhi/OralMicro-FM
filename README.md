@@ -1,6 +1,6 @@
 # OralMicro-FM
 
-[![Data & Weights DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24944059.svg)](https://doi.org/10.5281/zenodo.24944059)
+[![Data & Weights DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24944058.svg)](https://doi.org/10.5281/zenodo.24944058)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **OralMicro-FM: a species-resolved foundation model of the human oral microbiome**
@@ -13,7 +13,7 @@ OralMicro-FM is a 39.78M-parameter bidirectional Transformer encoder (`d_model=5
 
 All pretrained weights, processed pretraining/test corpora, benchmark tables, and figure source data are archived on Zenodo (**CC-BY-4.0**):
 
-- **Zenodo record**: https://doi.org/10.5281/zenodo.24944059 (13 archives, ~520 MB total)
+- **Zenodo record**: https://doi.org/10.5281/zenodo.24944058 (13 archives, ~520 MB total)
 - **Archive manifest & checksums**: [`zenodo_upload/MANIFEST.tsv`](zenodo_upload/MANIFEST.tsv) and [`zenodo_upload/MD5SUMS`](zenodo_upload/MD5SUMS)
 
 ---
@@ -87,7 +87,7 @@ For full package documentation (including four-level interpretability outputs vi
    bash scripts/model/install.sh        # env: oralfm
    bash scripts/paper/install.sh        # envs: fm-bench, fm-mgm, fm-mgm2, fm-waypoint
    ```
-2. **Download and extract Zenodo archives** from https://zenodo.org/records/24944059 into the repository root (every `.tar.gz` archive preserves repository-relative paths under `data/`, `models/`, and `runs_paper/`):
+2. **Download and extract Zenodo archives** from https://doi.org/10.5281/zenodo.24944058 into the repository root (every `.tar.gz` archive preserves repository-relative paths under `data/`, `models/`, and `runs_paper/`):
    ```bash
    md5sum -c zenodo_upload/MD5SUMS
    for f in *.tar.gz; do tar -xzf "$f"; done
@@ -101,8 +101,8 @@ For full package documentation (including four-level interpretability outputs vi
 ## License & Citation
 
 - **Code**: Released under the [MIT License](LICENSE).
-- **Pretrained weights & processed data**: Released under **CC-BY-4.0** on Zenodo (https://doi.org/10.5281/zenodo.24944059); eHOMD V16.03 reference files remain subject to [eHOMD terms](https://www.homd.org), and MGnify benchmark tables remain subject to EMBL-EBI terms.
+- **Pretrained weights & processed data**: Released under **CC-BY-4.0** on Zenodo (https://doi.org/10.5281/zenodo.24944058); eHOMD V16.03 reference files remain subject to [eHOMD terms](https://www.homd.org), and MGnify benchmark tables remain subject to EMBL-EBI terms.
 
 If you use OralMicro-FM or OralMicro-Corpus in your research, please cite:
 
-> Wang, Z. et al. *OralMicro-FM: a species-resolved foundation model of the human oral microbiome* (2026). Pretrained weights and data deposited at Zenodo: https://doi.org/10.5281/zenodo.24944059.
+> Wang, Z. et al. *OralMicro-FM: a species-resolved foundation model of the human oral microbiome* (2026). Pretrained weights and data deposited at Zenodo: https://doi.org/10.5281/zenodo.24944058.

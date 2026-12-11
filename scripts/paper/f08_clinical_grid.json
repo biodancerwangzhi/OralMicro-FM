@@ -7,10 +7,11 @@
   "The untrained control has the same architecture and encoding with randomly initialised weights (seed 0).",
   "No model weights are fine-tuned on any clinical cohort. Screening and prognosis panels (a, b, e, f) use a frozen cross-study linear probe excluding the target cohort; Stage 2 etiology panels (c, d) use strictly 5-fold fold_grp out-of-fold probes with true in-silico taxon/guild knockout on heldout plaque caries cases.",
   "All target samples are strictly heldout QC=1 runs never seen in pretraining or probe fitting.",
-  "The plot script only reads runs_paper/f07/c1_temporal_inference.json, runs_paper/f07/panel_d_onset.json, runs_paper/f07/pilot_stage2_ko.json, and runs_paper/f07/pilot_caries_treatment.json. No number is typed by hand."
+  "The plot script only reads runs_paper/f07/c1_temporal_inference.json, runs_paper/f07/c1_clustered_stats.json, runs_paper/f07/panel_d_onset.json, runs_paper/f07/pilot_stage2_ko.json, and runs_paper/f07/pilot_caries_treatment.json. No number is typed by hand."
  ],
  "inputs": {
   "temporal_c1": "runs_paper/f07/c1_temporal_inference.json",
+  "clustered_c1": "runs_paper/f07/c1_clustered_stats.json",
   "onset_d": "runs_paper/f07/panel_d_onset.json",
   "stage2_ko": "runs_paper/f07/pilot_stage2_ko.json",
   "caries_treatment": "runs_paper/f07/pilot_caries_treatment.json"

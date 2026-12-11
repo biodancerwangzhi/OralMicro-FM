@@ -34,11 +34,12 @@ TASKS = [
 ]
 
 METHODS = [
-    ("oralfm",      "OralMicro-FM",  S.COL["oralfm"],    "-",  1.65, "o", 3.8, 5),
-    ("clr_species", "CLR (species)", S.TAXON["species"], "-",  1.10, "s", 3.2, 4),
-    ("clr_genus",   "CLR (genus)",   S.TAXON["genus"],   "-",  1.15, "^", 3.6, 3),
-    ("clr_hybrid",  "CLR (hybrid)",  S.GREY["dark"],     "-.", 1.00, "D", 3.0, 3),
-    ("untrained",   "Untrained",     S.COL["randinit"],  "--", 1.00, "v", 3.2, 2),
+    ("oralfm",          "OralMicro-FM",  S.COL["oralfm"],    "-",  1.65, "o", 3.8, 6),
+    ("rank_hybrid_xgb", "Rank+XGB",      "#D97706",          ":",  1.25, "P", 3.5, 5),
+    ("clr_hybrid",      "CLR (hybrid)",  S.GREY["dark"],     "-.", 1.05, "D", 3.0, 4),
+    ("clr_species",     "CLR (species)", S.TAXON["species"], "-",  1.05, "s", 3.1, 3),
+    ("clr_genus",       "CLR (genus)",   S.TAXON["genus"],   "-",  1.10, "^", 3.5, 2),
+    ("untrained",       "Untrained",     S.COL["randinit"],  "--", 1.00, "v", 3.1, 2),
 ]
 
 DEPTH_KEYS = ["full", "2500", "1000", "500", "250"]
@@ -62,13 +63,14 @@ def draw_curve_row(axs, data_dict, xkeys, xlabs, xlabel_text, row_tag, extreme_l
             ax.plot(xs, ys, color=color, ls=ls, lw=lw, marker=marker, markersize=ms,
                     markeredgecolor=mec, markeredgewidth=mew, zorder=z, clip_on=False)
 
-        # Highlight gap vs CLR-species at most extreme perturbation
+        # Highlight gap vs CLR-hybrid and Rank+XGB at most extreme perturbation
         fm_end = _val(data_dict[xkeys[-1]][tk]["oralfm"], mkey)
-        sp_end = _val(data_dict[xkeys[-1]][tk]["clr_species"], mkey)
-        gap = fm_end - sp_end
-        ax.text(0.04, 0.06, f"At {extreme_label}:\n{gap:+.3f} vs CLR-sp",
-                transform=ax.transAxes, fontsize=S.FS["small"], ha="left", va="bottom",
-                bbox=dict(boxstyle="round,pad=0.22", fc="white", ec=S.GREY["light"], lw=0.5, alpha=0.92),
+        hyb_end = _val(data_dict[xkeys[-1]][tk]["clr_hybrid"], mkey)
+        rk_end = _val(data_dict[xkeys[-1]][tk]["rank_hybrid_xgb"], mkey)
+        ax.text(0.035, 0.05,
+                f"At {extreme_label}:\n{fm_end - hyb_end:+.3f} vs CLR-hyb\n{fm_end - rk_end:+.3f} vs Rank+XGB",
+                transform=ax.transAxes, fontsize=5.2, ha="left", va="bottom", linespacing=1.18,
+                bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=S.GREY["light"], lw=0.5, alpha=0.93),
                 zorder=8)
 
         ax.set_title(tlab, fontsize=S.FS["title"], fontweight="bold", pad=4)
@@ -85,18 +87,19 @@ def draw_curve_row(axs, data_dict, xkeys, xlabs, xlabel_text, row_tag, extreme_l
 def draw_panel_c(axs, D):
     """Panel c: Performance drop Δ = stressed - clean under 250 reads (left) and 75% dropout (right)."""
     bar_methods = [
-        ("oralfm",      S.COL["oralfm"]),
-        ("clr_species", S.TAXON["species"]),
-        ("clr_genus",   S.TAXON["genus"]),
-        ("clr_hybrid",  S.GREY["dark"]),
+        ("oralfm",          S.COL["oralfm"]),
+        ("rank_hybrid_xgb", "#D97706"),
+        ("clr_hybrid",      S.GREY["dark"]),
+        ("clr_species",     S.TAXON["species"]),
+        ("clr_genus",       S.TAXON["genus"]),
     ]
     specs = [
-        ("Depth: 250 reads", D["depth_thinning"]["full"], D["depth_thinning"]["250"], (-0.32, 0.015)),
-        ("Dropout: 75% taxa", D["taxon_dropout"]["0%"],   D["taxon_dropout"]["75%"],  (-0.46, 0.015)),
+        ("Depth: 250 reads", D["depth_thinning"]["full"], D["depth_thinning"]["250"], (-0.33, 0.015)),
+        ("Dropout: 75% taxa", D["taxon_dropout"]["0%"],   D["taxon_dropout"]["75%"],  (-0.48, 0.015)),
     ]
     n_m = len(bar_methods)
-    h = 0.175
-    offsets = np.linspace(1.5 * h, -1.5 * h, n_m)
+    h = 0.145
+    offsets = np.linspace(2.0 * h, -2.0 * h, n_m)
     y_base = np.arange(len(TASKS), dtype=float)[::-1]
 
     for si, (ax, (stitle, base_d, pert_d, xlim)) in enumerate(zip(axs, specs)):
@@ -135,7 +138,10 @@ def draw_panel_d(axs, D):
     ]
     y_base = np.arange(len(TASKS), dtype=float)[::-1]
     # Vertical jitter so overlapping points stay individually legible
-    jit = {"oralfm": 0.16, "clr_species": 0.06, "clr_genus": -0.04, "clr_hybrid": -0.14, "untrained": -0.22}
+    jit = {
+        "oralfm": 0.19, "rank_hybrid_xgb": 0.11, "clr_hybrid": 0.03,
+        "clr_species": -0.05, "clr_genus": -0.13, "untrained": -0.21,
+    }
 
     for di, (ax, (dkey, dtitle)) in enumerate(zip(axs, dirs)):
         sub = D["cross_region"][dkey]
@@ -168,7 +174,7 @@ def draw_panel_d(axs, D):
                                fontsize=S.FS["small"])
         else:
             ax.set_yticklabels([])
-        ax.set_xlim(0.18, 0.94)
+        ax.set_xlim(0.16, 0.94)
         ax.set_xticks([0.2, 0.4, 0.6, 0.8])
         ax.set_ylim(-0.52, len(TASKS) - 0.48)
         ax.set_xlabel("Zero-shot score (AUROC / ρ)", fontsize=S.FS["small"], labelpad=2)
@@ -180,6 +186,16 @@ def draw_panel_d(axs, D):
 def build_figure(res_dir=DEFAULT_DIR):
     S.style()
     D = json.load(open(Path(res_dir) / "pilot_stress.json"))
+    rp_path = Path(res_dir) / "pilot_stress_rank_pa.json"
+    if rp_path.exists():
+        R = json.load(open(rp_path))
+        for sec in ("depth_thinning", "taxon_dropout"):
+            for lv, td in R[sec].items():
+                for tk, md in td.items():
+                    D[sec][lv][tk].update(md)
+        for dk, td in R["cross_region"].items():
+            for tk, rec in td.items():
+                D["cross_region"][dk][tk]["methods"].update(rec["methods"])
 
     fig = plt.figure(figsize=(S.FIG_W, 7.15))
     outer = gridspec.GridSpec(
@@ -194,7 +210,7 @@ def build_figure(res_dir=DEFAULT_DIR):
     draw_curve_row(
         axs_a, D["depth_thinning"], DEPTH_KEYS, DEPTH_LABS,
         "Reads / sample", "a", "250",
-        y_lims=[(0.74, 0.90), (0.67, 0.84), (0.50, 0.77), (0.28, 0.78)],
+        y_lims=[(0.73, 0.91), (0.65, 0.85), (0.42, 0.78), (0.28, 0.78)],
     )
 
     # Row 2: Panel b (4 taxon dropout curves)
@@ -203,7 +219,7 @@ def build_figure(res_dir=DEFAULT_DIR):
     draw_curve_row(
         axs_b, D["taxon_dropout"], DROP_KEYS, DROP_LABS,
         "Taxa dropped", "b", "75%",
-        y_lims=[(0.64, 0.90), (0.65, 0.84), (0.50, 0.77), (0.22, 0.78)],
+        y_lims=[(0.64, 0.91), (0.64, 0.85), (0.42, 0.78), (0.22, 0.78)],
     )
 
     # Row 3: Panel c (left: Δ drop bars, 2 subcols) + Panel d (right: cross-V-region, 2 subcols)
@@ -235,7 +251,7 @@ def build_figure(res_dir=DEFAULT_DIR):
                               markersize=ms + 0.4, markeredgecolor=mec, markeredgewidth=mew,
                               label=mlab))
     fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 0.992),
-               ncol=5, frameon=False, fontsize=S.FS["text"], columnspacing=1.2, handlelength=2.0)
+               ncol=6, frameon=False, fontsize=S.FS["text"], columnspacing=0.85, handlelength=1.7)
 
     return fig
 

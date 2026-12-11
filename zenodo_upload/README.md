@@ -1,6 +1,6 @@
 # OralMicro-FM data release (Zenodo)
 
-Draft. Packages marked TBD in `MANIFEST.tsv` are not final.
+Processed corpora, OralMicro-Bench task definitions, frozen OralMicro-FM weights, and figure/table source data accompanying *OralMicro-FM: a species-resolved foundation model of the human oral microbiome*.
 
 ## Layout
 
